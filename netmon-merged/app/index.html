@@ -755,10 +755,17 @@ function drawChart() {
   const t0 = Math.min(...histRx.map(p=>p[0]), ...histTx.map(p=>p[0]));
   const t1 = Math.max(...histRx.map(p=>p[0]), ...histTx.map(p=>p[0]));
   ctx.textAlign = "center";
+  const longRange = ["24h", "7d", "all"].includes(histRange);
   for (let i = 0; i <= 4; i++) {
     const x = padL + cw * i/4;
-    const t = new Date(t0 + (t1-t0)*i/4);
-    ctx.fillText(t.toLocaleTimeString("zh-CN", {hour:"2-digit", minute:"2-digit"}), x, h - 6);
+    // 后端时间戳为秒级，new Date 需要毫秒，故乘 1000
+    const t = new Date((t0 + (t1-t0)*i/4) * 1000);
+    const hh = String(t.getHours()).padStart(2, "0");
+    const mm = String(t.getMinutes()).padStart(2, "0");
+    const label = longRange
+      ? String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0") + " " + hh + ":" + mm
+      : hh + ":" + mm;
+    ctx.fillText(label, x, h - 6);
   }
   function plot(pts, color) {
     if (pts.length < 2) return;
